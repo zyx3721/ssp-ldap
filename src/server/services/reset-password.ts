@@ -8,8 +8,9 @@ import { buildResetUrl, createResetToken, parseResetToken } from "@/server/auth/
 import { getRuntimeConfig, isAdConfigured, isSmtpConfigured } from "@/server/config/store";
 import { ApiError, Errors } from "@/server/http/errors";
 import { consume } from "@/server/http/rate-limit";
+import { enqueueResetMail } from "@/server/mail/queue";
 import { renderTemplate, renderTextEmailHtml } from "@/server/mail/templates";
-import { sendMail, MailError } from "@/server/mail/transport";
+import { MailError } from "@/server/mail/transport";
 import { sendPasswordChangedMail } from "@/server/mail/notify";
 import { validatePassword, PASSWORD_POLICY_MESSAGE } from "@/server/password/policy";
 import { audit } from "@/server/services/audit";
@@ -199,36 +200,30 @@ export async function requestPasswordReset(input: ResetRequestInput): Promise<{ 
     appName: config.branding.appName,
   });
 
-  let mailSent = false;
-  try {
-    await sendMail(config.smtp, secrets.smtpPassword ?? "", {
+  // 邮件移出请求路径，避免 SMTP 耗时成为账号存在性的时间侧信道。
+  const mailQueued = enqueueResetMail({
+    smtp: config.smtp,
+    password: secrets.smtpPassword ?? "",
+    message: {
       to: mail,
       subject: config.smtp.resetSubject,
       text: body,
       html: renderTextEmailHtml(body),
-    });
-    mailSent = true;
-  } catch (error) {
-    await audit({
-      action: "password.reset_request",
-      result: "failure",
-      login: input.login,
-      ip: input.ip,
-      userAgent: input.userAgent,
-      detail: {
-        reason: "mail_send_failed",
-        mailError: error instanceof MailError ? error.diagnostic : String(error),
-      },
-    });
-  }
-
-  await audit({
-    action: "password.reset_request",
-    result: mailSent ? "success" : "failure",
+    },
     login: input.login,
     ip: input.ip,
     userAgent: input.userAgent,
-    detail: { userFound: true, mailSent },
+  });
+
+  await audit({
+    action: "password.reset_request",
+    result: mailQueued ? "success" : "failure",
+    login: input.login,
+    ip: input.ip,
+    userAgent: input.userAgent,
+    detail: mailQueued
+      ? { userFound: true, mailQueued: true }
+      : { userFound: true, reason: "mail_queue_full" },
   });
 
   return { message: RESET_GENERIC_MESSAGE };
