@@ -7,7 +7,7 @@ PID_FILE="$BASE_DIR/ssp-ldap.pid"
 LOG_FILE="$BASE_DIR/ssp-ldap.log"
 NODE_BIN="${NODE_BIN:-node}"
 APP_HOST="${APP_HOST:-0.0.0.0}"
-PORT="${PORT:-3000}"
+PORT="${PORT:-3001}"
 
 PID=$(cat "$PID_FILE" 2>/dev/null)
 
