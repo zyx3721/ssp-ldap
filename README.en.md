@@ -573,6 +573,7 @@ ssp-ldap/
 
 | Version | Date | Notes |
 | ------- | ---- | ----- |
+| [v1.0.0](verchanglog/v1.0.0.md) | 2026-12-13 | Initial release: password change, email reset, audit and admin console |
 
 ## Acknowledgements
 
