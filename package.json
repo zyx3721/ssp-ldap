@@ -1,0 +1,54 @@
+{
+  "name": "ssp-ldap",
+  "private": true,
+  "description": "面向 Active Directory 的密码自助服务（修改密码 / 邮件重置密码）",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node scripts/ensure-prisma.mjs && node scripts/with-db.mjs next dev",
+    "build": "node scripts/ensure-prisma.mjs && node scripts/with-db.mjs next build",
+    "start": "node scripts/with-db.mjs next start",
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{js,mjs,ts,tsx,json,css,scss,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,ts,tsx,json,css,scss,yml,yaml}\"",
+    "db:init": "node scripts/init-sqlite.mjs",
+    "db:setup": "pnpm db:init && pnpm db:generate && pnpm db:push",
+    "db:reset": "node scripts/reset-db.mjs",
+    "db:generate": "node scripts/with-db.mjs prisma generate",
+    "db:push": "node scripts/with-db.mjs prisma db push --skip-generate",
+    "db:studio": "node scripts/with-db.mjs prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "clsx": "^2.1.1",
+    "jose": "^6.2.19",
+    "ldapts": "^9.3.6",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "nodemailer": "^10.6.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "swr": "^2.5.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7",
+    "zxcvbn": "^4.4.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/zxcvbn": "^4.4.5",
+    "esbuild": "0.28.2",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.5.1",
+    "prettier": "^3.10.2",
+    "prisma": "6.19.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

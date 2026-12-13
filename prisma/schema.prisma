@@ -1,0 +1,103 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generated/prisma"
+  // 构建机通常是 Debian/Windows；部署机可能为 RHEL/CentOS 7。
+  // rhel-openssl-1.0.x 对应 CentOS 7 的 OpenSSL 1.0.2 与 glibc 2.17 运行环境。
+  binaryTargets = ["native", "rhel-openssl-1.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 每个后台配置页面对应一张单行表；data 保存该分区 JSON，secret 保存加密后的账号密码。
+// 各表 version 独立，保存时只更新当前页面对应的表。
+
+model AdConfig {
+  id        Int      @id @default(1)
+  version   Int      @default(1)
+  data      String
+  secret    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("ad_config")
+}
+
+model SmtpConfig {
+  id        Int      @id @default(1)
+  version   Int      @default(1)
+  data      String
+  secret    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("smtp_config")
+}
+
+model PasswordConfig {
+  id        Int      @id @default(1)
+  version   Int      @default(1)
+  data      String
+  secret    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("password_config")
+}
+
+model ResetConfig {
+  id        Int      @id @default(1)
+  version   Int      @default(1)
+  data      String
+  secret    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("reset_config")
+}
+
+model SecurityConfig {
+  id        Int      @id @default(1)
+  version   Int      @default(1)
+  data      String
+  secret    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("security_config")
+}
+
+model BrandingConfig {
+  id        Int      @id @default(1)
+  version   Int      @default(1)
+  data      String
+  secret    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("branding_config")
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  action    String
+  result    String
+  login     String?
+  ip        String?
+  userAgent String?
+  detail    String?
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([result, createdAt])
+  @@map("audit_log")
+}
+
+model BrandingAsset {
+  id        String   @id
+  kind      String
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("branding_asset")
+}
