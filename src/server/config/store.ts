@@ -2,6 +2,7 @@ import "server-only";
 
 import { decryptJson, encryptJson } from "@/server/auth/crypto";
 import {
+  adUrlSchema,
   configSchema,
   defaultConfig,
   isSectionName,
@@ -235,6 +236,13 @@ export async function saveSection(
     ...sectionInput,
   });
 
+  if (section === "ad") {
+    const parsedUrl = adUrlSchema.safeParse((mergedSection as { url: string }).url);
+    if (!parsedUrl.success) {
+      throw Errors.badRequest(parsedUrl.error.issues[0]?.message ?? "LDAP 地址不能为空");
+    }
+  }
+
   if (section === "password") {
     const policy = mergedSection as { minLength: number; maxLength: number };
     if (policy.maxLength > 0 && policy.minLength > policy.maxLength) {
@@ -265,7 +273,7 @@ export async function saveSection(
 
 export function isAdConfigured(config: Config, secrets: Secrets): boolean {
   return Boolean(
-    config.ad.urls.length > 0 &&
+    config.ad.url.trim() &&
     config.ad.baseDN.trim() &&
     config.ad.bindDN.trim() &&
     secrets.adBindPassword &&

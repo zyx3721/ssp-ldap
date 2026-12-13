@@ -78,15 +78,15 @@ describe("audit service", () => {
       action: "admin.config_save",
       result: "success",
       userAgent: "Mozilla/5.0 TestBrowser",
-      detail: { section: "ad", fields: ["urls"] },
+      detail: { section: "ad", fields: ["url"] },
     });
     await flushAuditQueue();
 
     expect((await listAuditLogs({ q: '{"section": "ad"}' })).total).toBe(1);
     expect((await listAuditLogs({ q: '"section": "ad"' })).total).toBe(1);
     expect((await listAuditLogs({ q: "section: ad" })).total).toBe(1);
-    expect((await listAuditLogs({ q: '{"section": "ad", "fields": ["urls"]}' })).total).toBe(1);
-    expect((await listAuditLogs({ q: '"section": "ad", "fields": ["urls"]' })).total).toBe(1);
+    expect((await listAuditLogs({ q: '{"section": "ad", "fields": ["url"]}' })).total).toBe(1);
+    expect((await listAuditLogs({ q: '"section": "ad", "fields": ["url"]' })).total).toBe(1);
     expect((await listAuditLogs({ q: "TestBrowser" })).total).toBe(1);
     expect((await listAuditLogs({ q: '{"section": "ad", "reason": "missing"}' })).total).toBe(0);
   });

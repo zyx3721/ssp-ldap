@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   adSchema,
+  adUrlSchema,
   brandingSchema,
   configSchema,
   defaultConfig,
@@ -12,7 +13,7 @@ import {
 describe("config schema", () => {
   it("提供完整默认值", () => {
     const config = defaultConfig();
-    expect(config.ad.urls).toEqual([]);
+    expect(config.ad.url).toBe("");
     expect(config.ad.userFilter).toBe("");
     expect(config.ad.allowLegacyTLS).toBe(false);
     expect(config.ad.whoChangePassword).toBe("manager");
@@ -24,14 +25,21 @@ describe("config schema", () => {
   });
 
   it("拒绝非 LDAP 协议地址", () => {
-    expect(() => adSchema.parse({ urls: ["https://dc.example.com"] })).toThrow();
+    expect(() => adSchema.parse({ url: "https://dc.example.com" })).toThrow();
+  });
+
+  it("AD 地址必填且只支持 LDAP 协议", () => {
+    expect(() => adUrlSchema.parse("")).toThrow("LDAP 地址不能为空");
+    expect(() => adUrlSchema.parse("https://dc.example.com")).toThrow(
+      "LDAP 地址必须以 ldap:// 或 ldaps:// 开头",
+    );
   });
 
   it("允许只覆盖部分 AD 字段并保留其他默认值", () => {
     const config = configSchema.parse({
-      ad: { urls: ["ldap://dc.example.com:389"] },
+      ad: { url: "ldap://dc.example.com:389" },
     });
-    expect(config.ad.urls).toEqual(["ldap://dc.example.com:389"]);
+    expect(config.ad.url).toBe("ldap://dc.example.com:389");
     expect(config.ad.timeoutSeconds).toBe(8);
     expect(config.smtp.port).toBe(465);
   });

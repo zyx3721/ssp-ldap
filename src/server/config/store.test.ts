@@ -25,7 +25,7 @@ describe("config store", () => {
     const result = await saveSection(
       "ad",
       {
-        urls: ["ldaps://dc.example.com:636"],
+        url: "ldaps://dc.example.com:636",
         baseDN: "DC=example,DC=com",
         bindDN: "CN=svc-ssp,DC=example,DC=com",
         userFilter: "(&(objectClass=user)(sAMAccountName={login}))",
@@ -52,7 +52,11 @@ describe("config store", () => {
   });
 
   it("各配置分区版本相互独立", async () => {
-    await saveSection("ad", { baseDN: "DC=example,DC=com" }, 1);
+    await saveSection(
+      "ad",
+      { url: "ldaps://dc.example.com:636", baseDN: "DC=example,DC=com" },
+      1,
+    );
     await saveSection("smtp", { host: "smtp.example.com" }, 1);
 
     const view = await getAdminConfigView();
@@ -63,13 +67,19 @@ describe("config store", () => {
   });
 
   it("版本不一致时拒绝保存", async () => {
-    await expect(saveSection("ad", { baseDN: "DC=example,DC=com" }, 99)).rejects.toMatchObject({
+    await expect(
+      saveSection(
+        "ad",
+        { url: "ldaps://dc.example.com:636", baseDN: "DC=example,DC=com" },
+        99,
+      ),
+    ).rejects.toMatchObject({
       status: 409,
     });
   });
 
   it("空密码表示保持原值，null 表示清除", async () => {
-    await saveSection("ad", { bindPassword: "secret" }, 1);
+    await saveSection("ad", { url: "ldaps://dc.example.com:636", bindPassword: "secret" }, 1);
     await saveSection("ad", { bindPassword: "" }, 2);
     let runtime = await getRuntimeConfig();
     expect(runtime.secrets.adBindPassword).toBe("secret");

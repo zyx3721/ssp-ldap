@@ -81,7 +81,7 @@ const FIELD_LABELS: Record<string, string> = {
   backgroundUrl: "背景图",
   backgroundOpacity: "背景透明度",
   footerText: "页脚说明",
-  urls: "AD 地址",
+  url: "AD 地址",
   baseDN: "Base DN",
   bindDN: "绑定 DN",
   userFilter: "用户过滤器",

@@ -35,27 +35,16 @@ export async function withServiceClient<T>(
   config: AdConnectionConfig,
   handler: (client: Client) => Promise<T>,
 ): Promise<T> {
-  let lastError: unknown;
-
-  for (const url of config.urls) {
-    const client = createClient(config, url);
-    try {
-      await prepareClient(client, config, url);
-      await client.bind(config.bindDN, config.bindPassword);
-      return await handler(client);
-    } catch (error) {
-      const mapped = mapAdError(error);
-      lastError = mapped;
-      if (mapped.kind !== "connection") {
-        throw mapped;
-      }
-    } finally {
-      await close(client);
-    }
+  const client = createClient(config, config.url);
+  try {
+    await prepareClient(client, config, config.url);
+    await client.bind(config.bindDN, config.bindPassword);
+    return await handler(client);
+  } catch (error) {
+    throw mapAdError(error);
+  } finally {
+    await close(client);
   }
-
-  if (lastError instanceof AdError) throw lastError;
-  throw new AdError("connection", "无法连接 AD 域控");
 }
 
 export async function connectAsUser(
@@ -63,26 +52,15 @@ export async function connectAsUser(
   userDn: string,
   password: string,
 ): Promise<Client> {
-  let lastError: unknown;
-
-  for (const url of config.urls) {
-    const client = createClient(config, url);
-    try {
-      await prepareClient(client, config, url);
-      await client.bind(userDn, password);
-      return client;
-    } catch (error) {
-      const mapped = mapAdError(error);
-      lastError = mapped;
-      await close(client);
-      if (mapped.kind !== "connection") {
-        throw mapped;
-      }
-    }
+  const client = createClient(config, config.url);
+  try {
+    await prepareClient(client, config, config.url);
+    await client.bind(userDn, password);
+    return client;
+  } catch (error) {
+    await close(client);
+    throw mapAdError(error);
   }
-
-  if (lastError instanceof AdError) throw lastError;
-  throw new AdError("connection", "无法连接 AD 域控");
 }
 
 export async function testServiceConnection(

@@ -1,9 +1,21 @@
 import { z } from "zod";
 
-const ldapUrl = z
+/** 保存 AD 配置时使用的地址校验；空值必须保留“LDAP 地址不能为空”提示。 */
+export const adUrlSchema = z
   .string()
   .min(1, "LDAP 地址不能为空")
+  .max(1024, "LDAP 地址过长")
   .refine((value) => /^ldaps?:\/\//i.test(value), "LDAP 地址必须以 ldap:// 或 ldaps:// 开头");
+
+/** 存储层允许空字符串表示尚未配置，非空值仍需满足协议格式。 */
+const adUrl = z
+  .string()
+  .max(1024, "LDAP 地址过长")
+  .default("")
+  .refine(
+    (value) => value === "" || /^ldaps?:\/\//i.test(value),
+    "LDAP 地址必须以 ldap:// 或 ldaps:// 开头",
+  );
 
 const emailLike = z
   .string()
@@ -12,7 +24,7 @@ const emailLike = z
   .refine((value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "邮箱格式不正确");
 
 export const adSchema = z.object({
-  urls: z.array(ldapUrl).default([]),
+  url: adUrl,
   baseDN: z.string().max(1024).default(""),
   userFilter: z.string().max(2048).default(""),
   bindDN: z.string().max(1024).default(""),

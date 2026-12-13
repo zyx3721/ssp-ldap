@@ -75,7 +75,7 @@ function AdForm({
   }
 
   function validateAd(): string | null {
-    const url = ad.urls.find((value) => value.trim()) ?? "";
+    const url = ad.url.trim();
     const hasPassword = data.secretStatus.adBindPassword || Boolean(bindPassword.trim());
 
     // 先按页面顺序检查全部必填项，再校验需要满足格式或范围规则的字段。
@@ -149,7 +149,7 @@ function AdForm({
   }
 
   const savedAdConfigured = Boolean(
-    data.config.ad.urls.some((url) => url.trim()) &&
+    data.config.ad.url.trim() &&
     data.config.ad.baseDN.trim() &&
     data.config.ad.userFilter.includes("{login}") &&
     data.config.ad.bindDN.trim() &&
@@ -181,8 +181,8 @@ function AdForm({
             <Field label="域控地址" htmlFor="domainUrl" requiredMark>
               <Input
                 id="domainUrl"
-                value={ad.urls[0] ?? ""}
-                onChange={(event) => update("urls", event.target.value ? [event.target.value] : [])}
+                value={ad.url}
+                onChange={(event) => update("url", event.target.value)}
                 placeholder="ldaps://dc.company.local:636"
               />
             </Field>
