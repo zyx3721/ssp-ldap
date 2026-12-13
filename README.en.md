@@ -287,7 +287,7 @@ Download the archives from [GitHub Releases](https://github.com/zyx3721/ssp-ldap
 **1. Verify the download**
 
 ```bash
-VERSION=1.0.0
+VERSION=1.0.1
 mkdir -p /data/ssp-ldap && cd /data/ssp-ldap
 case "$(uname -m)" in
   aarch64|arm64) APP_PKG="ssp-ldap-${VERSION}-arm64.tar.gz" ;;
@@ -573,6 +573,7 @@ ssp-ldap/
 
 | Version | Date | Notes |
 | ------- | ---- | ----- |
+| [v1.0.1](verchanglog/v1.0.1.md) | 2026-12-14 | Patch: single AD URL, async reset mail, overview hints |
 | [v1.0.0](verchanglog/v1.0.0.md) | 2026-12-13 | Initial release: password change, email reset, audit and admin console |
 
 ## Acknowledgements

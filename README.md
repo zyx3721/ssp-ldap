@@ -287,7 +287,7 @@ docker compose -f deploy/docker-compose.yml up -d
 **1. 校验下载**
 
 ```bash
-VERSION=1.0.0
+VERSION=1.0.1
 mkdir -p /data/ssp-ldap && cd /data/ssp-ldap
 case "$(uname -m)" in
   aarch64|arm64) APP_PKG="ssp-ldap-${VERSION}-arm64.tar.gz" ;;
@@ -573,6 +573,7 @@ ssp-ldap/
 
 | 版本 | 日期 | 说明 |
 | ---- | ---- | ---- |
+| [v1.0.1](verchanglog/v1.0.1.md) | 2026-12-14 | 修订版本：AD 单地址、重置邮件异步化、概览提示 |
 | [v1.0.0](verchanglog/v1.0.0.md) | 2026-12-13 | 首次发布：改密、邮件重置、审计与管理后台 |
 
 ## 致谢

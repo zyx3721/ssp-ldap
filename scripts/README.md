@@ -83,7 +83,7 @@ sudo INSTALL_DIR=/data/ssp-ldap /data/ssp-ldap/run-ssp-ldap.sh stop
 sudo INSTALL_DIR=/data/ssp-ldap /data/ssp-ldap/run-ssp-ldap.sh restart
 ```
 
-- 可选环境变量：`INSTALL_DIR`（默认 `/data/ssp-ldap`）、`NODE_BIN`（默认 `node`）、`APP_HOST`（默认 `0.0.0.0`）、`PORT`（默认 `3000`）。
+- 可选环境变量：`INSTALL_DIR`（默认 `/data/ssp-ldap`）、`NODE_BIN`（默认 `node`）、`APP_HOST`（默认 `0.0.0.0`）、`PORT`（默认 `3001`）。
 - PID 文件：`INSTALL_DIR/ssp-ldap.pid`；日志：`INSTALL_DIR/ssp-ldap.log`。
 - systemd 与 run 脚本二选一，不要同时管理同一个进程。
 
