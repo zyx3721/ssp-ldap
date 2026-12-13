@@ -12,6 +12,7 @@ import {
 
 import { OverviewTrendCard } from "@/components/admin/overview-trend-card";
 import { Alert } from "@/components/ui";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { getRuntimeConfig, isAdConfigured, isSmtpConfigured } from "@/server/config/store";
 import { getOverviewStats } from "@/server/services/overview";
@@ -56,11 +57,31 @@ export default async function AdminOverviewPage() {
   const resetText = resetReady ? "已启用" : config.reset.enabled ? "待配置" : "已关闭";
   const resetTone: StatusTone = resetReady ? "green" : config.reset.enabled ? "amber" : "slate";
 
-  const kpis: Array<{ label: string; value: number; icon: LucideIcon }> = [
-    { label: "今日改密成功", value: stats.today.changes, icon: KeyRound },
-    { label: "今日重置申请", value: stats.today.requests, icon: Send },
-    { label: "今日重置成功", value: stats.today.resets, icon: RotateCcw },
-    { label: "今日失败操作", value: stats.today.failures, icon: CircleAlert },
+  const kpis: Array<{ label: string; value: number; icon: LucideIcon; description: string }> = [
+    {
+      label: "今日改密成功",
+      value: stats.today.changes,
+      icon: KeyRound,
+      description: "今天成功修改密码的次数",
+    },
+    {
+      label: "今日重置申请",
+      value: stats.today.requests,
+      icon: Send,
+      description: "今天受理的重置申请次数",
+    },
+    {
+      label: "今日重置成功",
+      value: stats.today.resets,
+      icon: RotateCcw,
+      description: "今天成功重置密码的次数",
+    },
+    {
+      label: "今日失败操作",
+      value: stats.today.failures,
+      icon: CircleAlert,
+      description: "今天所有失败操作的总次数",
+    },
   ];
 
   const labels = stats.trend.map((point) => point.label);
@@ -166,17 +187,29 @@ function StatusChip({
   );
 }
 
-function KpiCard({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
+function KpiCard({
+  icon: Icon,
+  label,
+  value,
+  description,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  description: string;
+}) {
   return (
-    <div className="group rounded-xl border border-border bg-surface p-4 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_10px_28px_-14px_rgba(37,99,235,0.55)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <div className="flex items-center gap-2 text-muted">
-        <span className="flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
-          <Icon className="size-4" />
-        </span>
-        <span className="text-xs">{label}</span>
+    <Tooltip content={description} side="top" align="center" className="w-full">
+      <div className="group w-full rounded-xl border border-border bg-surface p-4 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_10px_28px_-14px_rgba(37,99,235,0.55)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+        <div className="flex items-center gap-2 text-muted">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+            <Icon className="size-4" />
+          </span>
+          <span className="text-xs">{label}</span>
+        </div>
+        <p className="mt-2 text-xl font-semibold tabular-nums text-foreground">{value}</p>
       </div>
-      <p className="mt-2 text-xl font-semibold tabular-nums text-foreground">{value}</p>
-    </div>
+    </Tooltip>
   );
 }
 
