@@ -291,7 +291,7 @@ Download the archives from [GitHub Releases](https://github.com/zyx3721/ssp-ldap
 **1. Verify the download**
 
 ```bash
-VERSION=1.0.3
+VERSION=1.0.4
 mkdir -p /data/ssp-ldap && cd /data/ssp-ldap
 case "$(uname -m)" in
   aarch64|arm64) APP_PKG="ssp-ldap-${VERSION}-arm64.tar.gz" ;;
@@ -579,6 +579,7 @@ ssp-ldap/
 
 | Version | Date | Notes |
 | ------- | ---- | ----- |
+| [v1.0.4](verchanglog/v1.0.4.md) | 2026-12-14 | Patch: public admin entry toggle, configurable admin context path |
 | [v1.0.3](verchanglog/v1.0.3.md) | 2026-12-14 | Patch: single-line audit toolbar with horizontal scroll |
 | [v1.0.2](verchanglog/v1.0.2.md) | 2026-12-14 | Patch: hide public admin entry, audit login tooltip |
 | [v1.0.1](verchanglog/v1.0.1.md) | 2026-12-14 | Patch: single AD URL, async reset mail, overview hints |
