@@ -217,17 +217,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/clean-ssp-ldap.ps1 -
 
 ### 环境变量
 
-| 变量                | 必填 | 说明                                              |
-| ------------------- | ---- | ------------------------------------------------- |
-| `SSP_ADMIN_KEY`     | 是   | 管理后台访问密钥，至少 8 位，建议 32 位随机       |
-| `SSP_SECRET_KEY`    | 是   | 配置加密、重置令牌、管理 JWT 的根密钥，至少 16 位 |
-| `SSP_DB_PATH`       | 否   | SQLite 文件路径，默认 `./data/ssp.db`             |
-| `SESSION_TTL_HOURS` | 否   | 管理后台会话空闲超时（小时），支持小数，默认 12   |
-| `RUN_DB_INIT`       | 否   | 仅 Docker Compose：设为 `true` 时首次启动建表     |
+| 变量                      | 必填 | 说明                                              |
+| ------------------------- | ---- | ------------------------------------------------- |
+| `SSP_ADMIN_KEY`           | 是   | 管理后台访问密钥，至少 8 位，建议 32 位随机       |
+| `SSP_SECRET_KEY`          | 是   | 配置加密、重置令牌、管理 JWT 的根密钥，至少 16 位 |
+| `SSP_DB_PATH`             | 否   | SQLite 文件路径，默认 `./data/ssp.db`             |
+| `SESSION_TTL_HOURS`       | 否   | 管理后台会话空闲超时（小时），支持小数，默认 12   |
+| `SSP_ADMIN_ENTRY_PUBLIC`  | 否   | 是否在公开页面显示管理入口，`true` 显示（大小写不敏感），默认 `false` |
+| `RUN_DB_INIT`             | 否   | 仅 Docker Compose：设为 `true` 时首次启动建表     |
 
 数据库位置由 `SSP_DB_PATH` 决定，默认 `./data/ssp.db`；Prisma 需要的连接串由服务端根据 `SSP_DB_PATH` 内部生成。
 
-除上述基础设施变量外，所有业务配置都在 `/admin` 中维护，不依赖环境变量文件。
+公开页面右上角的管理入口默认隐藏，设置 `SSP_ADMIN_ENTRY_PUBLIC=true` 后显示。除上述基础设施变量外，所有业务配置都在管理后台中维护，不依赖环境变量文件。
 
 ## 部署
 
@@ -446,7 +447,7 @@ data/
 - 限流为进程内固定窗口，单实例有效；重启后计数清零。
 - 「兼容旧版 TLS」默认关闭；仅在域控无法启用 TLS 1.2 时使用，会降低连接安全性。
 - 审计不记录密码、令牌、密钥或完整重置链接；AD/SMTP 密码只以密文保存在 SQLite。
-- 生产环境请使用 HTTPS；`/admin` 可在 Nginx 层再加 IP 白名单。
+- 生产环境请使用 HTTPS；管理后台路径（默认 `/admin`）可在 Nginx 层再加 IP 白名单。
 
 ## API
 

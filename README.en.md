@@ -217,17 +217,18 @@ You can also double-click `scripts/clean-ssp-ldap.bat`. The scripts never delete
 
 ### Environment variables
 
-| Variable            | Required | Description                                                                        |
-| ------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `SSP_ADMIN_KEY`     | Yes      | Admin access key, at least 8 characters; 32 random characters recommended          |
-| `SSP_SECRET_KEY`    | Yes      | Root key for config encryption, reset tokens and admin JWT; at least 16 characters |
-| `SSP_DB_PATH`       | No       | SQLite file path; defaults to `./data/ssp.db`                                      |
-| `SESSION_TTL_HOURS` | No       | Admin idle timeout in hours; decimals supported; defaults to 12                    |
-| `RUN_DB_INIT`       | No       | Docker Compose only; set to `true` to create tables on first startup               |
+| Variable                 | Required | Description                                                                        |
+| ------------------------ | -------- | ---------------------------------------------------------------------------------- |
+| `SSP_ADMIN_KEY`          | Yes      | Admin access key, at least 8 characters; 32 random characters recommended          |
+| `SSP_SECRET_KEY`         | Yes      | Root key for config encryption, reset tokens and admin JWT; at least 16 characters |
+| `SSP_DB_PATH`            | No       | SQLite file path; defaults to `./data/ssp.db`                                      |
+| `SESSION_TTL_HOURS`      | No       | Admin idle timeout in hours; decimals supported; defaults to 12                    |
+| `SSP_ADMIN_ENTRY_PUBLIC` | No       | Show the admin entry on public pages when `true` (case-insensitive); defaults to `false` |
+| `RUN_DB_INIT`            | No       | Docker Compose only; set to `true` to create tables on first startup               |
 
 The database location is controlled by `SSP_DB_PATH` and defaults to `./data/ssp.db`; Prisma's connection URL is derived internally from `SSP_DB_PATH`.
 
-All other business settings live in `/admin`; no environment file is required for AD, SMTP or password rules.
+The admin entry in the top-right corner of public pages is hidden by default; set `SSP_ADMIN_ENTRY_PUBLIC=true` to show it. All other business settings live in the admin console; no environment file is required for AD, SMTP or password rules.
 
 ## Deployment
 

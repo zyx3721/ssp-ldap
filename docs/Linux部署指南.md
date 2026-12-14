@@ -119,6 +119,9 @@ SSP_DB_PATH=/data/ssp-ldap/data/ssp.db
 
 # 可选：管理后台会话空闲超时（小时），支持小数，默认 12；修改后重启生效
 # SESSION_TTL_HOURS=12
+
+# 可选：是否在公开页面右上角显示管理入口；true 显示（大小写不敏感），默认 false
+# SSP_ADMIN_ENTRY_PUBLIC=false
 ```
 
 生成随机密钥：
@@ -134,8 +137,9 @@ openssl rand -base64 32
 - `SSP_SECRET_KEY` 用于配置加密、重置令牌和管理 JWT，至少 16 位；丢失后数据库中的 `secrets` 密文无法解密，需要在后台重新填写 AD/SMTP 密码。
 - `SSP_DB_PATH` 必须是绝对路径，并保证运行用户可读写。
 - `SESSION_TTL_HOURS` 控制管理后台无操作多久后过期，默认 12 小时，支持小数（0.01-8760）；修改后需重启生效。
+- `SSP_ADMIN_ENTRY_PUBLIC` 控制公开页面右上角是否显示管理入口，`true` 显示（大小写不敏感），默认 `false`。
 - `RUN_DB_INIT` 只在 Docker 入口脚本中使用；Release 包部署通过 `db-init.mjs` 手动初始化。
-- 所有业务配置（AD、SMTP、密码规则、站点信息）在首次登录后的 `/admin` 页面维护。
+- 所有业务配置（AD、SMTP、密码规则、站点信息）在首次登录后的管理后台（默认 `/admin`）维护。
 
 创建并授权数据目录：
 
