@@ -110,79 +110,81 @@ export function AdminAudit() {
       </div>
 
       <section className="overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div className="flex shrink-0 items-center gap-2">
             <Activity className="size-4 text-primary" />
             <h3 className="text-sm font-semibold text-foreground">审计日志</h3>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted" />
-              <input
-                value={auditSearch}
-                onChange={(event) => setAuditSearch(event.target.value)}
-                placeholder="搜索登录名、IP、User-Agent、详情"
-                aria-label="搜索审计日志"
-                className="h-8 w-72 rounded-lg border border-border bg-surface pl-7 pr-2 text-xs text-foreground placeholder:text-muted/70 focus:border-primary focus:outline-none"
+          <div className="scrollbar-hide -my-1 min-w-0 flex-1 overflow-x-auto py-1">
+            <div className="flex w-max min-w-full items-center justify-end gap-2">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted" />
+                <input
+                  value={auditSearch}
+                  onChange={(event) => setAuditSearch(event.target.value)}
+                  placeholder="搜索登录名、IP、User-Agent、详情"
+                  aria-label="搜索审计日志"
+                  className="h-8 w-72 rounded-lg border border-border bg-surface pl-7 pr-2 text-xs text-foreground placeholder:text-muted/70 focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <DateRangePicker
+                value={range}
+                ariaLabel="审计时间范围"
+                onChange={(next) => {
+                  setRange(next);
+                  setPage(1);
+                }}
               />
+
+              <SelectMenu
+                ariaLabel="动作筛选"
+                value={actionFilter}
+                onChange={(value) => {
+                  setActionFilter(value);
+                  setPage(1);
+                }}
+                options={[
+                  { value: "", label: "全部动作" },
+                  ...AUDIT_ACTIONS.map((action) => ({
+                    value: action,
+                    label: ACTION_LABELS[action] ?? action,
+                  })),
+                ]}
+                className="w-40"
+              />
+
+              <SelectMenu
+                ariaLabel="结果筛选"
+                value={resultFilter}
+                onChange={(value) => {
+                  setResultFilter(value);
+                  setPage(1);
+                }}
+                options={[{ value: "", label: "全部结果" }, ...AUDIT_RESULTS]}
+                className="w-28"
+              />
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setExportOpen(true)}
+                disabled={!auditData?.total}
+              >
+                <Download className="size-3.5" />
+                导出
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                onClick={() => setClearOpen(true)}
+                disabled={!auditData?.total || clearing}
+              >
+                <Trash2 className="size-3.5" />
+                清空
+              </Button>
             </div>
-
-            <DateRangePicker
-              value={range}
-              ariaLabel="审计时间范围"
-              onChange={(next) => {
-                setRange(next);
-                setPage(1);
-              }}
-            />
-
-            <SelectMenu
-              ariaLabel="动作筛选"
-              value={actionFilter}
-              onChange={(value) => {
-                setActionFilter(value);
-                setPage(1);
-              }}
-              options={[
-                { value: "", label: "全部动作" },
-                ...AUDIT_ACTIONS.map((action) => ({
-                  value: action,
-                  label: ACTION_LABELS[action] ?? action,
-                })),
-              ]}
-              className="w-40"
-            />
-
-            <SelectMenu
-              ariaLabel="结果筛选"
-              value={resultFilter}
-              onChange={(value) => {
-                setResultFilter(value);
-                setPage(1);
-              }}
-              options={[{ value: "", label: "全部结果" }, ...AUDIT_RESULTS]}
-              className="w-28"
-            />
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setExportOpen(true)}
-              disabled={!auditData?.total}
-            >
-              <Download className="size-3.5" />
-              导出
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-              onClick={() => setClearOpen(true)}
-              disabled={!auditData?.total || clearing}
-            >
-              <Trash2 className="size-3.5" />
-              清空
-            </Button>
           </div>
         </div>
 
