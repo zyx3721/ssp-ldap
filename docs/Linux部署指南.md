@@ -2,7 +2,7 @@
 
 本文档介绍在 Linux 服务器上使用 GitHub Release 提供的 standalone 应用包部署 SSP LDAP 的完整流程。SSP LDAP 使用 SQLite，不需要单独安装 PostgreSQL、MySQL 或其他数据库服务。
 
-适用版本：v1.0.2 及后续采用相同打包结构的版本。
+适用版本：v1.0.3 及后续采用相同打包结构的版本。
 
 ## 1. 部署方式说明
 
@@ -39,7 +39,7 @@ node -v
 mkdir -p /data/ssp-ldap
 cd /data/ssp-ldap
 
-VERSION=1.0.2
+VERSION=1.0.3
 BASE=https://github.com/zyx3721/ssp-ldap/releases/download/v${VERSION}
 
 case "$(uname -m)" in
@@ -73,7 +73,7 @@ tar -xzf ssp-ldap-db-init-${VERSION}.tar.gz -C db-init --strip-components=1
 if [ -f app/VERSION ]; then
   cp app/VERSION VERSION
 else
-  echo "v1.0.2" > VERSION
+  echo "v1.0.3" > VERSION
 fi
 ```
 
