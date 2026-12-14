@@ -223,7 +223,7 @@ export function AdminAudit() {
                       {formatDate(row.at)}
                     </td>
                     <td className="px-4 py-2.5 text-center text-xs text-foreground">
-                      <span className="block max-w-32 truncate">{row.login ?? "-"}</span>
+                      <LoginCell value={row.login} />
                     </td>
                     <td className="px-4 py-2.5 text-center">
                       <span className="text-xs text-foreground">
@@ -291,6 +291,26 @@ export function AdminAudit() {
         <p className="mt-2 text-xs text-danger">清空后不可恢复；操作本身会保留一条清空审计记录。</p>
       </Modal>
     </div>
+  );
+}
+
+function LoginCell({ value }: { value: string | null }) {
+  if (!value) return <span className="text-xs text-muted">-</span>;
+
+  return (
+    <Tooltip
+      content={
+        <span className="block max-w-[460px] break-all text-left font-mono text-[11px] leading-5">
+          {value}
+        </span>
+      }
+      multiline
+      fitViewport
+      contentStyle={{ maxWidth: "min(560px, calc(100vw - 32px))" }}
+      className="w-full justify-center"
+    >
+      <span className="block max-w-32 truncate">{value}</span>
+    </Tooltip>
   );
 }
 
