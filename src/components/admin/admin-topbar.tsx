@@ -7,22 +7,28 @@ import { ArrowLeft } from "lucide-react";
 import { LogoutButton } from "@/components/admin/logout-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Tooltip } from "@/components/ui/tooltip";
+import { DEFAULT_ADMIN_CONTEXT_PATH, toAdminLogicalPath } from "@/lib/admin-path";
 
 const PAGE_TITLES = [
-  { href: "/admin/ad", title: "AD 目录" },
-  { href: "/admin/mail", title: "邮件与找回密码" },
-  { href: "/admin/password", title: "密码规则" },
-  { href: "/admin/reset", title: "限流与审计" },
-  { href: "/admin/branding", title: "站点信息" },
-  { href: "/admin/audit", title: "审计日志" },
-  { href: "/admin", title: "概览" },
+  { path: "/ad", title: "AD 目录" },
+  { path: "/mail", title: "邮件与找回密码" },
+  { path: "/password", title: "密码规则" },
+  { path: "/reset", title: "限流与审计" },
+  { path: "/branding", title: "站点信息" },
+  { path: "/audit", title: "审计日志" },
+  { path: "", title: "概览" },
 ];
 
-export function AdminTopbar() {
+export function AdminTopbar({ contextPath }: { contextPath: string }) {
   const pathname = usePathname();
+  const logicalPathname = toAdminLogicalPath(pathname, contextPath);
   const pageTitle =
-    PAGE_TITLES.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
-      ?.title ?? "管理后台";
+    PAGE_TITLES.find((item) => {
+      const logicalHref = `${DEFAULT_ADMIN_CONTEXT_PATH}${item.path}`;
+      return (
+        logicalPathname === logicalHref || logicalPathname.startsWith(`${logicalHref}/`)
+      );
+    })?.title ?? "管理后台";
 
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85 lg:px-6">
@@ -40,7 +46,7 @@ export function AdminTopbar() {
             <ArrowLeft className="size-4" />
           </Link>
         </Tooltip>
-        <LogoutButton />
+        <LogoutButton contextPath={contextPath} />
       </div>
     </header>
   );

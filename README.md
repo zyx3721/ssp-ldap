@@ -223,10 +223,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/clean-ssp-ldap.ps1 -
 | `SSP_SECRET_KEY`          | 是   | 配置加密、重置令牌、管理 JWT 的根密钥，至少 16 位 |
 | `SSP_DB_PATH`             | 否   | SQLite 文件路径，默认 `./data/ssp.db`             |
 | `SESSION_TTL_HOURS`       | 否   | 管理后台会话空闲超时（小时），支持小数，默认 12   |
+| `SSP_CONTEXT_PATH`        | 否   | 管理后台访问路径，默认 `/admin`；支持多级路径，结尾 `/` 自动去掉 |
 | `SSP_ADMIN_ENTRY_PUBLIC`  | 否   | 是否在公开页面显示管理入口，`true` 显示（大小写不敏感），默认 `false` |
 | `RUN_DB_INIT`             | 否   | 仅 Docker Compose：设为 `true` 时首次启动建表     |
 
 数据库位置由 `SSP_DB_PATH` 决定，默认 `./data/ssp.db`；Prisma 需要的连接串由服务端根据 `SSP_DB_PATH` 内部生成。
+
+管理后台默认使用 `/admin`；设置 `SSP_CONTEXT_PATH`（如 `/admin/admin`）后请改用新路径访问，默认的 `/admin` 将返回 404。该值必须是以 `/` 开头且包含后续字符的路径，仅配置 `/` 会导致启动失败。
 
 公开页面右上角的管理入口默认隐藏，设置 `SSP_ADMIN_ENTRY_PUBLIC=true` 后显示。除上述基础设施变量外，所有业务配置都在管理后台中维护，不依赖环境变量文件。
 
@@ -523,7 +526,9 @@ ssp-ldap/
 ├── src/
 │   ├── app/                      # 页面与 Route Handlers
 │   ├── components/               # public / admin / ui
-│   ├── lib/                      # 客户端请求、格式化、共享类型
+│   ├── lib/                      # 客户端请求、管理路径、格式化、共享类型
+│   ├── proxy.ts                  # 管理后台上下文路径重写与默认路径隐藏
+│   ├── instrumentation.ts        # 启动时校验环境变量并启动清理任务
 │   ├── server/
 │   │   ├── ad/                   # LDAP 连接、用户、密码写入、错误映射
 │   │   ├── auth/                 # 管理 JWT、AES-GCM、重置令牌

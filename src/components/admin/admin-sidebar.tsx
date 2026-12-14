@@ -16,20 +16,26 @@ import {
 import { useState } from "react";
 
 import { Tooltip } from "@/components/ui/tooltip";
+import {
+  DEFAULT_ADMIN_CONTEXT_PATH,
+  adminHref,
+  toAdminLogicalPath,
+} from "@/lib/admin-path";
 import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "概览", icon: LayoutDashboard },
-  { href: "/admin/ad", label: "AD 目录", icon: ServerCog },
-  { href: "/admin/mail", label: "邮件与找回密码", icon: Mail },
-  { href: "/admin/password", label: "密码规则", icon: KeyRound },
-  { href: "/admin/reset", label: "限流与审计", icon: Settings2 },
-  { href: "/admin/branding", label: "站点信息", icon: Palette },
-  { href: "/admin/audit", label: "审计日志", icon: ScrollText },
+  { path: "", label: "概览", icon: LayoutDashboard },
+  { path: "/ad", label: "AD 目录", icon: ServerCog },
+  { path: "/mail", label: "邮件与找回密码", icon: Mail },
+  { path: "/password", label: "密码规则", icon: KeyRound },
+  { path: "/reset", label: "限流与审计", icon: Settings2 },
+  { path: "/branding", label: "站点信息", icon: Palette },
+  { path: "/audit", label: "审计日志", icon: ScrollText },
 ];
 
-export function AdminSidebar({ iconUrl }: { iconUrl?: string }) {
+export function AdminSidebar({ iconUrl, contextPath }: { iconUrl?: string; contextPath: string }) {
   const pathname = usePathname();
+  const logicalPathname = toAdminLogicalPath(pathname, contextPath);
   const [collapsed, setCollapsed] = useState(false);
 
   return (
@@ -73,13 +79,16 @@ export function AdminSidebar({ iconUrl }: { iconUrl?: string }) {
         )}
       >
         {NAV_ITEMS.map((item) => {
+          const logicalHref = `${DEFAULT_ADMIN_CONTEXT_PATH}${item.path}`;
           const active =
-            item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+            item.path === ""
+              ? logicalPathname === logicalHref
+              : logicalPathname.startsWith(logicalHref);
           const Icon = item.icon;
           const link = (
             <Link
-              key={item.href}
-              href={item.href}
+              key={logicalHref}
+              href={adminHref(contextPath, item.path)}
               aria-label={item.label}
               className={cn(
                 "inline-flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition md:w-full",
@@ -95,7 +104,7 @@ export function AdminSidebar({ iconUrl }: { iconUrl?: string }) {
           );
 
           return collapsed ? (
-            <Tooltip key={item.href} content={item.label} side="right" className="md:w-full">
+            <Tooltip key={logicalHref} content={item.label} side="right" className="md:w-full">
               {link}
             </Tooltip>
           ) : (

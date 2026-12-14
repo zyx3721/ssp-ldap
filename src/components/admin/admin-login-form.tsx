@@ -8,13 +8,20 @@ import { ArrowLeft, KeyRound } from "lucide-react";
 import { Button, Field } from "@/components/ui";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/ui/toast";
+import { adminHref } from "@/lib/admin-path";
 import { ApiClientError, apiFetch, errorMessage } from "@/lib/api";
 
 function rateLimitMessage(seconds: number): string {
   return `尝试过于频繁，请于 ${Math.max(1, Math.ceil(seconds / 60))} 分钟后重试`;
 }
 
-export function AdminLoginForm({ sessionExpired = false }: { sessionExpired?: boolean }) {
+export function AdminLoginForm({
+  sessionExpired = false,
+  contextPath,
+}: {
+  sessionExpired?: boolean;
+  contextPath: string;
+}) {
   const router = useRouter();
   const [key, setKey] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,8 +34,8 @@ export function AdminLoginForm({ sessionExpired = false }: { sessionExpired?: bo
     expiredToastShown.current = true;
 
     toast.error("登录会话已过期，请重新登录");
-    window.history.replaceState(window.history.state, "", "/admin/login");
-  }, [sessionExpired, toast]);
+    window.history.replaceState(window.history.state, "", adminHref(contextPath, "/login"));
+  }, [sessionExpired, toast, contextPath]);
 
   useEffect(() => {
     if (retryAfter === null || retryAfter <= 0) return;
@@ -60,7 +67,7 @@ export function AdminLoginForm({ sessionExpired = false }: { sessionExpired?: bo
         method: "POST",
         body: JSON.stringify({ key }),
       });
-      router.push("/admin");
+      router.push(contextPath);
       router.refresh();
     } catch (requestError) {
       if (

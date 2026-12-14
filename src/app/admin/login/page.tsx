@@ -4,6 +4,7 @@ import { AdminLoginForm } from "@/components/admin/admin-login-form";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Card } from "@/components/ui";
 import { getAdminSession, hasAdminSessionCookie } from "@/server/auth/admin-session";
+import { getAdminContextPath } from "@/server/config/context-path";
 import { loadPublicConfig } from "@/server/services/public-config";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,8 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<{ reason?: string }>;
 }) {
+  const contextPath = getAdminContextPath();
+
   let loggedIn = false;
   try {
     loggedIn = await getAdminSession();
@@ -20,7 +23,7 @@ export default async function AdminLoginPage({
     loggedIn = false;
   }
 
-  if (loggedIn) redirect("/admin");
+  if (loggedIn) redirect(contextPath);
 
   const { reason } = await searchParams;
   const sessionExpired = reason === "expired" || (await hasAdminSessionCookie());
@@ -47,7 +50,7 @@ export default async function AdminLoginPage({
               请输入访问密钥以继续。
             </p>
           </div>
-          <AdminLoginForm sessionExpired={sessionExpired} />
+          <AdminLoginForm sessionExpired={sessionExpired} contextPath={contextPath} />
         </div>
       </Card>
     </div>

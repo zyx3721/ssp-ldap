@@ -1,3 +1,5 @@
+import { adminHref, getClientAdminContextPath } from "@/lib/admin-path";
+
 export class ApiClientError extends Error {
   readonly code: string;
   readonly reason?: string;
@@ -40,8 +42,9 @@ type ApiResponse<T> =
 
 function redirectToAdminLogin(): void {
   if (typeof window === "undefined") return;
-  if (window.location.pathname === "/admin/login") return;
-  window.location.replace("/admin/login?reason=expired");
+  const loginPath = adminHref(getClientAdminContextPath(), "/login");
+  if (window.location.pathname === loginPath) return;
+  window.location.replace(`${loginPath}?reason=expired`);
 }
 
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {

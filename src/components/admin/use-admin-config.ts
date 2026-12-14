@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import type { Config, SectionName } from "@/server/config/schema";
+import { adminHref, getClientAdminContextPath } from "@/lib/admin-path";
 import { ApiClientError, apiFetch, errorMessage } from "@/lib/api";
 
 export type AdminConfigResponse = {
@@ -49,7 +50,7 @@ export function useAdminConfig() {
       .catch((requestError) => {
         if (!active) return;
         if (requestError instanceof ApiClientError && requestError.status === 401) {
-          router.push("/admin/login");
+          router.push(adminHref(getClientAdminContextPath(), "/login"));
           return;
         }
         setError(errorMessage(requestError));

@@ -3,7 +3,7 @@ import { Settings2 } from "lucide-react";
 
 import { Card } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { getAdminEntryPublic } from "@/server/config/context-path";
+import { getAdminContextPath, getAdminEntryPublic } from "@/server/config/context-path";
 
 export function PublicShell({
   appName,
@@ -24,6 +24,7 @@ export function PublicShell({
 }) {
   const mainWidth = width === "wide" ? "max-w-3xl public-main-wide" : "max-w-md";
   const layoutClass = width === "wide" ? "justify-start pt-2 pb-8" : "justify-center py-8";
+  const adminContextPath = getAdminContextPath();
   const showAdminEntry = getAdminEntryPublic();
 
   return (
@@ -57,7 +58,7 @@ export function PublicShell({
           <ThemeToggle />
           {showAdminEntry ? (
             <Link
-              href="/admin"
+              href={adminContextPath}
               className="inline-flex items-center gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-medium text-slate-500 transition hover:border-slate-300 hover:bg-white hover:text-slate-700 hover:shadow-sm dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-slate-200"
             >
               <Settings2 className="size-3.5" />

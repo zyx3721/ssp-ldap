@@ -223,10 +223,13 @@ You can also double-click `scripts/clean-ssp-ldap.bat`. The scripts never delete
 | `SSP_SECRET_KEY`         | Yes      | Root key for config encryption, reset tokens and admin JWT; at least 16 characters |
 | `SSP_DB_PATH`            | No       | SQLite file path; defaults to `./data/ssp.db`                                      |
 | `SESSION_TTL_HOURS`      | No       | Admin idle timeout in hours; decimals supported; defaults to 12                    |
+| `SSP_CONTEXT_PATH`       | No       | Admin path; defaults to `/admin`; multi-segment paths supported, trailing `/` is removed |
 | `SSP_ADMIN_ENTRY_PUBLIC` | No       | Show the admin entry on public pages when `true` (case-insensitive); defaults to `false` |
 | `RUN_DB_INIT`            | No       | Docker Compose only; set to `true` to create tables on first startup               |
 
 The database location is controlled by `SSP_DB_PATH` and defaults to `./data/ssp.db`; Prisma's connection URL is derived internally from `SSP_DB_PATH`.
+
+The admin console uses `/admin` by default. After setting `SSP_CONTEXT_PATH` (for example `/admin/admin`), use the new path; the default `/admin` returns 404. The value must start with `/` and contain at least one more character; configuring only `/` prevents the server from starting.
 
 The admin entry in the top-right corner of public pages is hidden by default; set `SSP_ADMIN_ENTRY_PUBLIC=true` to show it. All other business settings live in the admin console; no environment file is required for AD, SMTP or password rules.
 
@@ -523,7 +526,9 @@ ssp-ldap/
 ├── src/
 │   ├── app/                      # pages and Route Handlers
 │   ├── components/               # public / admin / ui
-│   ├── lib/                      # client API, formatting, shared types
+│   ├── lib/                      # client API, admin path, formatting, shared types
+│   ├── proxy.ts                  # admin context-path rewrite and default path hiding
+│   ├── instrumentation.ts        # startup env validation and cleanup scheduler
 │   ├── server/
 │   │   ├── ad/                   # LDAP connection, users, password writes, errors
 │   │   ├── auth/                 # admin JWT, AES-GCM, reset tokens

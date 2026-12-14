@@ -4,13 +4,17 @@ import { AdminMain } from "@/components/admin/admin-main";
 import { AdminSessionActivity } from "@/components/admin/admin-session-activity";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminTopbar } from "@/components/admin/admin-topbar";
+import { adminHref } from "@/lib/admin-path";
 import { getAdminSession, hasAdminSessionCookie } from "@/server/auth/admin-session";
+import { getAdminContextPath } from "@/server/config/context-path";
 import { SESSION_ACTIVITY_PING_MS } from "@/server/config/session-ttl";
 import { loadPublicConfig } from "@/server/services/public-config";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardLayout({ children }: { children: React.ReactNode }) {
+  const contextPath = getAdminContextPath();
+
   let loggedIn = false;
   try {
     loggedIn = await getAdminSession();
@@ -25,7 +29,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     } catch {
       hadCookie = false;
     }
-    redirect(hadCookie ? "/admin/login?reason=expired" : "/admin/login");
+    redirect(adminHref(contextPath, hadCookie ? "/login?reason=expired" : "/login"));
   }
 
   const config = await loadPublicConfig();
@@ -33,10 +37,10 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   return (
     <div className="min-h-screen md:flex">
       <AdminSessionActivity intervalMs={SESSION_ACTIVITY_PING_MS} />
-      <AdminSidebar iconUrl={config.branding.iconUrl} />
+      <AdminSidebar iconUrl={config.branding.iconUrl} contextPath={contextPath} />
       <div className="min-w-0 flex-1">
-        <AdminTopbar />
-        <AdminMain>{children}</AdminMain>
+        <AdminTopbar contextPath={contextPath} />
+        <AdminMain contextPath={contextPath}>{children}</AdminMain>
       </div>
     </div>
   );

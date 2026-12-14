@@ -2,12 +2,19 @@
 
 import { usePathname } from "next/navigation";
 
+import { DEFAULT_ADMIN_CONTEXT_PATH, toAdminLogicalPath } from "@/lib/admin-path";
 import { cn } from "@/lib/cn";
 
 /** 审计日志列较多，单独放宽内容宽度；其他管理页保持原有阅读宽度。 */
-export function AdminMain({ children }: { children: React.ReactNode }) {
+export function AdminMain({
+  children,
+  contextPath,
+}: {
+  children: React.ReactNode;
+  contextPath: string;
+}) {
   const pathname = usePathname();
-  const wide = pathname === "/admin/audit";
+  const wide = toAdminLogicalPath(pathname, contextPath) === `${DEFAULT_ADMIN_CONTEXT_PATH}/audit`;
 
   return (
     <main

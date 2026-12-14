@@ -13,7 +13,9 @@ import {
 import { OverviewTrendCard } from "@/components/admin/overview-trend-card";
 import { Alert } from "@/components/ui";
 import { Tooltip } from "@/components/ui/tooltip";
+import { adminHref } from "@/lib/admin-path";
 import { cn } from "@/lib/cn";
+import { getAdminContextPath } from "@/server/config/context-path";
 import { getRuntimeConfig, isAdConfigured, isSmtpConfigured } from "@/server/config/store";
 import { getOverviewStats } from "@/server/services/overview";
 
@@ -37,6 +39,8 @@ const STATUS_TONES: Record<StatusTone, { chip: string; dot: string }> = {
 };
 
 export default async function AdminOverviewPage() {
+  const contextPath = getAdminContextPath();
+
   let runtime: Awaited<ReturnType<typeof getRuntimeConfig>>;
   let stats: Awaited<ReturnType<typeof getOverviewStats>>;
   try {
@@ -97,18 +101,23 @@ export default async function AdminOverviewPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip
-            href="/admin/ad"
+            href={adminHref(contextPath, "/ad")}
             label="AD 目录"
             value={adReady ? "已配置" : "待配置"}
             tone={adReady ? "green" : "amber"}
           />
           <StatusChip
-            href="/admin/mail"
+            href={adminHref(contextPath, "/mail")}
             label="邮件服务"
             value={smtpReady ? "已配置" : "待配置"}
             tone={smtpReady ? "green" : "amber"}
           />
-          <StatusChip href="/admin/mail" label="找回密码" value={resetText} tone={resetTone} />
+          <StatusChip
+            href={adminHref(contextPath, "/mail")}
+            label="找回密码"
+            value={resetText}
+            tone={resetTone}
+          />
         </div>
       </div>
 
@@ -139,19 +148,19 @@ export default async function AdminOverviewPage() {
 
       <div className="grid gap-3 md:grid-cols-3">
         <QuickLink
-          href="/admin/password"
+          href={adminHref(contextPath, "/password")}
           icon={KeyRound}
           title="密码规则"
           description="长度、字符类别、禁止词与强度预检"
         />
         <QuickLink
-          href="/admin/reset"
+          href={adminHref(contextPath, "/reset")}
           icon={SlidersHorizontal}
           title="限流与审计"
           description="改密、重置与管理登录限流参数"
         />
         <QuickLink
-          href="/admin/audit"
+          href={adminHref(contextPath, "/audit")}
           icon={ScrollText}
           title="审计日志"
           description="检索、筛选、导出与清理审计记录"
